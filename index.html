@@ -1427,7 +1427,7 @@ const NETK={tok:'dnz-online-token',name:'dnz-online-name',url:'dnz-online-url',r
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},ssSet=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
 function netToken(){let t=lsGet(NETK.tok);if(!t||!/^[A-Za-z0-9_-]{12,64}$/.test(t)){const a=new Uint8Array(18);(window.crypto||window.msCrypto).getRandomValues(a);t=Array.from(a,b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');lsSet(NETK.tok,t)}return t}
 // >>> ENDEREÇO DO SERVIDOR MULTIPLAYER <<< (preencha após hospedar; ex.: 'wss://dnz-racing.onrender.com'). Vazio = mesmo endereço que serve este jogo.
-const DNZ_SERVER_URL='';
+const DNZ_SERVER_URL='wss://dnz-drag-racing.onrender.com';
 function netNormUrl(u){u=String(u||'').trim();if(!u)return'';u=u.replace(/^http(s?):\/\//i,'ws$1://');const local=/^(wss?:\/\/)?(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(u);
  if(!/^wss?:\/\//i.test(u))u=(local&&location.protocol!=='https:'?'ws://':'wss://')+u;if(location.protocol==='https:'&&/^ws:\/\//i.test(u)&&!local)u='wss://'+u.slice(5);return u}
 const netAutoUrl=()=>netNormUrl(new URLSearchParams(location.search).get('server')||DNZ_SERVER_URL)||(/^https?:$/.test(location.protocol)?(location.protocol==='https:'?'wss://':'ws://')+location.host:'');
