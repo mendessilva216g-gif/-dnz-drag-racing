@@ -15,8 +15,8 @@ const num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d
 
 // ---------- HTTP (serve o jogo e /health) ----------
 const server=http.createServer((req,res)=>{
-  if(req.url==='/health'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({ok:true,rooms:rooms.size,online:[...players.values()].filter(p=>p.conn).length}))}
-  if(req.url==='/'||req.url.startsWith('/index.html')){return fs.readFile(GAME,(e,d)=>{if(e){res.writeHead(404);return res.end('index.html do jogo nao encontrado (esperado em '+GAME+')')}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(d)})}
+  const route=req.url.split('?')[0];if(route==='/health'){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify({ok:true,rooms:rooms.size,online:[...players.values()].filter(p=>p.conn).length}))}
+  if(route==='/'||route.startsWith('/index.html')){return fs.readFile(GAME,(e,d)=>{if(e){res.writeHead(404);return res.end('index.html do jogo nao encontrado (esperado em '+GAME+')')}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});res.end(d)})}
   res.writeHead(404);res.end('not found');
 });
 server.on('upgrade',(req,socket)=>{
