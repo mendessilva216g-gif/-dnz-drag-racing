@@ -1,0 +1,51 @@
+DNZ DRAG RACING - MULTIPLAYER ONLINE (2 jogadores, salas privadas por código)
+==============================================================================
+
+PENDENTE (único passo externo): o servidor precisa ser HOSPEDADO por você.
+Este pacote não vem com um endereço público pronto, porque ninguém pode hospedar
+por você sem sua conta. Depois de hospedar, o endereço entra no HTML (passo 3).
+
+CONTEÚDO
+  index.html                  jogo completo (offline + online)
+  server/server.js, sim.js    servidor multiplayer (Node 16+, sem dependências)
+  tools/configurar-servidor.js grava o endereço do servidor no index.html
+  render.yaml, Procfile, Dockerfile   prontos para hospedagem
+  tests/                      testes automatizados (Python + Playwright)
+
+1) TESTAR NA SUA REDE (2 aparelhos no mesmo Wi-Fi)
+   node server/server.js
+   Abra  http://IP-DO-PC:8080  nos dois aparelhos (ex.: http://192.168.0.10:8080).
+   O servidor entrega o jogo e o WebSocket no mesmo endereço: nada a configurar.
+
+2) HOSPEDAR NA INTERNET (para jogar de qualquer lugar)
+   Precisa de host com processo contínuo + WebSocket (NÃO serve GitHub Pages/Netlify).
+   Render (grátis):  suba esta pasta num repositório GitHub > Render > New > Blueprint
+     (usa o render.yaml) ou Web Service com comando  node server/server.js .
+   Railway / Fly.io / VPS: comando  node server/server.js  (lê a variável PORT) ou Dockerfile.
+   Confirme abrindo  https://SEU-APP/health  ->  {"ok":true,...}
+   Se o host serve HTTPS, o jogo já abre e conecta sozinho em  wss://SEU-APP  (nada a configurar
+   se você jogar abrindo https://SEU-APP no navegador).
+   Obs.: planos grátis "dormem"; o 1º acesso pode demorar ~30 s.
+
+3) CONFIGURAR O ENDEREÇO NO HTML (se for distribuir o index.html separado do servidor)
+   node tools/configurar-servidor.js wss://SEU-APP.onrender.com
+   (ou edite a linha  const DNZ_SERVER_URL=''  no index.html). Também funciona
+   index.html?server=wss://SEU-APP  e o campo Jogar Online > Servidor (avançado).
+   Sem endereço configurado o jogo NÃO tenta localhost: pede o endereço.
+
+4) COMO JOGAR
+   Menu > Jogar Online > apelido. Jogador 1 "Criar sala" e passa o código de 5 caracteres.
+   Jogador 2 digita o código e "Entrar na sala". Cada um escolhe seu veículo (com suas
+   modificações), toca "Estou pronto"; o dono da sala escolhe a distância e "Iniciar corrida".
+   Contagem 3-2-1-VAI sincronizada; segure ACELERAR antes do VAI. O servidor decide o vencedor.
+   Revanche, Sala e Sair no fim. Queda de conexão: reconecta sozinho (~25 s); depois disso, W.O.
+   O online não paga prêmio nem altera dinheiro, progresso ou garagem salvos.
+
+5) COMO FUNCIONA
+   O servidor guarda as salas, controla a contagem (relógio do servidor + sincronização por ping),
+   roda a física oficial (sim.js) dos dois veículos a ~60 Hz com as entradas enviadas
+   (acelerador, freio, nitro, marcha, largada), detecta a chegada e decide o vencedor. Envia o
+   estado oficial a 20 Hz; os celulares desenham os dois carros e corrigem a posição por ele.
+   Variáveis opcionais do servidor: PORT, HOST, ALLOWED_ORIGINS (lista separada por vírgula).
+   Limite conhecido: não é anti-cheat completo (os dados de potência vêm do navegador, o servidor
+   só valida faixas). Se alterar a classe Sim no index.html, atualize server/sim.js.

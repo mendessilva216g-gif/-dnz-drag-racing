@@ -1,0 +1,1 @@
+{"name":"dnz-drag-racing-server","version":"1.0.0","description":"Servidor multiplayer do DNZ Drag Racing","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=16"}}
